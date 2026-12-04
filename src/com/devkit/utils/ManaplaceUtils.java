@@ -7387,7 +7387,9 @@ public class ManaplaceUtils extends AndroidNonvisibleComponent implements Activi
         evExpTime = evPicker(evT("time_hint"), true, !evPremium, row2, 36.5f, 1.5f, evVals[6]);
         col.addView(row2);
 
+        evBusy = false;
         TextView create = evButton(evT("create"), 7f, 93f, 16, true, 4f);
+        evCreateBtn = create;
         create.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -7425,6 +7427,7 @@ public class ManaplaceUtils extends AndroidNonvisibleComponent implements Activi
     }
 
     private void evCreate() {
+        if (evBusy) return;
         evSave();
         String name = evVals[0] == null ? "" : evVals[0].trim();
         String ticket = evVals[1] == null ? "" : evVals[1].trim();
@@ -7446,6 +7449,7 @@ public class ManaplaceUtils extends AndroidNonvisibleComponent implements Activi
         } else if (evVals[4] == null || evVals[4].isEmpty()) {
             OnEventFormInvalid("time", evT("err_time"));
         } else {
+            evSetBusy(true);
             OnEventCreate(GetEventFormJson());
         }
     }
@@ -8305,7 +8309,35 @@ public class ManaplaceUtils extends AndroidNonvisibleComponent implements Activi
         {"seen", "Vu", "Seen", "Visto", "Wè", "Visto", "تمت المشاهدة", "Gesehen", "Visto", "已读"},
         {"msg_hint", "Message", "Message", "Mensaje", "Mesaj", "Mensagem", "رسالة", "Nachricht", "Messaggio", "消息"},
         {"negotiating", "Négociation en cours", "Negotiation in progress", "Negociación en curso", "Negosyasyon ap fèt", "Negociação em andamento", "التفاوض جارٍ", "Verhandlung läuft", "Trattativa in corso", "洽谈中"},
-        {"photo", "Photo", "Photo", "Foto", "Foto", "Foto", "صورة", "Foto", "Foto", "照片"}
+        {"photo", "Photo", "Photo", "Foto", "Foto", "Foto", "صورة", "Foto", "Foto", "照片"},
+        {"scan_valid", "Vérification réussie", "Verification successful", "Verificación correcta", "Verifikasyon reyisi", "Verificação bem-sucedida", "تم التحقق بنجاح", "Überprüfung erfolgreich", "Verifica riuscita", "验证成功"},
+        {"scan_already", "Ticket déjà scanné", "Ticket already scanned", "Entrada ya escaneada", "Tikè a deja eskane", "Ingresso já lido", "تم مسح التذكرة مسبقاً", "Ticket bereits gescannt", "Biglietto già scansionato", "票券已被扫描"},
+        {"scan_invalid", "QR code invalide ou expiré", "Invalid or expired QR code", "Código QR inválido o caducado", "Kòd QR pa valab oswa li ekspire", "QR code inválido ou expirado", "رمز QR غير صالح أو منتهي", "Ungültiger oder abgelaufener QR-Code", "Codice QR non valido o scaduto", "二维码无效或已过期"},
+        {"scan_unknown", "Ticket inconnu ou d’un autre lot", "Unknown ticket or from another batch", "Entrada desconocida o de otro lote", "Tikè enkoni oswa nan yon lòt lo", "Ingresso desconhecido ou de outro lote", "تذكرة غير معروفة أو من دفعة أخرى", "Unbekanntes Ticket oder aus einem anderen Los", "Biglietto sconosciuto o di un altro lotto", "未知票券或属于其他批次"},
+        {"scan_expired", "Ticket expiré", "Ticket expired", "Entrada caducada", "Tikè a ekspire", "Ingresso expirado", "انتهت صلاحية التذكرة", "Ticket abgelaufen", "Biglietto scaduto", "票券已过期"},
+        {"scan_clock", "Heure non synchronisée. Connectez-vous à internet.", "Time not synchronized. Connect to the internet.", "Hora no sincronizada. Conéctate a internet.", "Lè a pa senkronize. Konekte ak entènèt.", "Hora não sincronizada. Conecte-se à internet.", "الوقت غير متزامن. اتصل بالإنترنت.", "Zeit nicht synchronisiert. Verbinde dich mit dem Internet.", "Ora non sincronizzata. Collegati a internet.", "时间未同步，请连接网络。"},
+        {"srv_event_exists", "Cet événement existe déjà. Demandez à rejoindre en tant que vendeur.", "This event already exists. Ask to join as a seller.", "Este evento ya existe. Solicita unirte como vendedor.", "Evènman sa a deja egziste. Mande rejwenn kòm vandè.", "Este evento já existe. Peça para participar como vendedor.", "هذا الحدث موجود بالفعل. اطلب الانضمام كبائع.", "Diese Veranstaltung existiert bereits. Bitte um Beitritt als Verkäufer.", "Questo evento esiste già. Chiedi di unirti come venditore.", "该活动已存在，请申请以卖家身份加入。"},
+        {"srv_image_used", "Cette image est déjà utilisée par un autre compte.", "This image is already used by another account.", "Esta imagen ya la usa otra cuenta.", "Yon lòt kont deja itilize imaj sa a.", "Esta imagem já é usada por outra conta.", "هذه الصورة مستخدمة بالفعل من حساب آخر.", "Dieses Bild wird bereits von einem anderen Konto verwendet.", "Questa immagine è già usata da un altro account.", "该图片已被其他账号使用。"},
+        {"srv_rate_limited", "Trop de tentatives. Réessayez plus tard.", "Too many attempts. Try again later.", "Demasiados intentos. Inténtalo más tarde.", "Twòp tantativ. Eseye ankò pita.", "Muitas tentativas. Tente novamente mais tarde.", "محاولات كثيرة. حاول لاحقاً.", "Zu viele Versuche. Versuche es später erneut.", "Troppi tentativi. Riprova più tardi.", "尝试次数过多，请稍后再试。"},
+        {"srv_unauthorized", "Session expirée. Reconnectez-vous.", "Session expired. Please log in again.", "Sesión caducada. Vuelve a iniciar sesión.", "Sesyon an fini. Rekonekte.", "Sessão expirada. Entre novamente.", "انتهت الجلسة. سجّل الدخول من جديد.", "Sitzung abgelaufen. Bitte melde dich erneut an.", "Sessione scaduta. Accedi di nuovo.", "会话已过期，请重新登录。"},
+        {"srv_premium_required", "Cette option est réservée à Premium.", "This option is for Premium only.", "Esta opción es solo para Premium.", "Opsyon sa a se pou Premium sèlman.", "Esta opção é exclusiva do Premium.", "هذا الخيار متاح لمشتركي بريميوم فقط.", "Diese Option ist nur für Premium verfügbar.", "Questa opzione è riservata a Premium.", "此选项仅限高级版。"},
+        {"srv_trial_expired", "Votre essai est terminé. Prenez un abonnement pour continuer.", "Your trial has ended. Subscribe to continue.", "Tu prueba ha terminado. Suscríbete para continuar.", "Peryòd esè w la fini. Pran yon abònman pou kontinye.", "Seu teste terminou. Assine para continuar.", "انتهت فترتك التجريبية. اشترك للمتابعة.", "Deine Testphase ist beendet. Schließe ein Abonnement ab, um fortzufahren.", "La tua prova è terminata. Abbonati per continuare.", "试用已结束，请订阅以继续。"},
+        {"srv_limit_reached", "Limite atteinte pour votre offre.", "Limit reached for your plan.", "Límite alcanzado para tu plan.", "Ou rive nan limit ofri w la.", "Limite atingido para o seu plano.", "تم بلوغ حد باقتك.", "Limit deines Tarifs erreicht.", "Limite raggiunto per il tuo piano.", "已达到您当前套餐的上限。"},
+        {"srv_invalid_request", "Informations invalides. Vérifiez les champs.", "Invalid information. Check the fields.", "Información no válida. Revisa los campos.", "Enfòmasyon pa valab. Verifye chan yo.", "Informações inválidas. Verifique os campos.", "معلومات غير صالحة. تحقق من الحقول.", "Ungültige Angaben. Prüfe die Felder.", "Informazioni non valide. Controlla i campi.", "信息无效，请检查各字段。"},
+        {"srv_event_suspended", "Cet événement est suspendu.", "This event is suspended.", "Este evento está suspendido.", "Evènman sa a sispann.", "Este evento está suspenso.", "هذا الحدث موقوف.", "Diese Veranstaltung ist ausgesetzt.", "Questo evento è sospeso.", "该活动已被暂停。"},
+        {"srv_already_sold", "Ce billet est déjà distribué.", "This ticket has already been distributed.", "Esta entrada ya fue distribuida.", "Tikè sa a deja distribye.", "Este ingresso já foi distribuído.", "تم توزيع هذه التذكرة مسبقاً.", "Dieses Ticket wurde bereits verteilt.", "Questo biglietto è già stato distribuito.", "该票券已分发。"},
+        {"srv_lot_taken", "Cette plage de billets est déjà confiée à un autre vendeur.", "This range of tickets is already assigned to another seller.", "Este rango de entradas ya está asignado a otro vendedor.", "Plaj tikè sa a deja bay yon lòt vandè.", "Esta faixa de ingressos já está com outro vendedor.", "نطاق التذاكر هذا مسند لبائع آخر.", "Dieser Ticketbereich ist bereits einem anderen Verkäufer zugewiesen.", "Questo intervallo di biglietti è già assegnato a un altro venditore.", "该票券区间已分配给其他卖家。"},
+        {"srv_lot_has_sold", "Cette plage contient déjà des billets distribués.", "This range already contains distributed tickets.", "Este rango ya contiene entradas distribuidas.", "Plaj sa a gen tikè ki deja distribye.", "Esta faixa já contém ingressos distribuídos.", "يحتوي هذا النطاق على تذاكر موزعة بالفعل.", "Dieser Bereich enthält bereits verteilte Tickets.", "Questo intervallo contiene già biglietti distribuiti.", "该区间已包含已分发的票券。"},
+        {"srv_code_invalid", "Code invalide, expiré ou déjà utilisé.", "Code invalid, expired or already used.", "Código no válido, caducado o ya usado.", "Kòd pa valab, ekspire oswa deja itilize.", "Código inválido, expirado ou já usado.", "الرمز غير صالح أو منتهي أو مستخدم.", "Code ungültig, abgelaufen oder bereits verwendet.", "Codice non valido, scaduto o già usato.", "代码无效、已过期或已被使用。"},
+        {"srv_not_authorized", "Vous n’avez pas le droit de faire cela.", "You are not allowed to do this.", "No tienes permiso para hacer esto.", "Ou pa gen dwa pou fè sa.", "Você não tem permissão para fazer isto.", "ليس لديك صلاحية للقيام بذلك.", "Dazu bist du nicht berechtigt.", "Non hai il permesso di farlo.", "您无权执行此操作。"},
+        {"srv_invalid_credentials", "E-mail ou mot de passe incorrect.", "Incorrect email or password.", "Correo o contraseña incorrectos.", "Imèl oswa modpas pa kòrèk.", "E-mail ou senha incorretos.", "البريد الإلكتروني أو كلمة المرور غير صحيحة.", "E-Mail oder Passwort falsch.", "E-mail o password errati.", "邮箱或密码错误。"},
+        {"srv_email_taken", "Cet e-mail est déjà utilisé.", "This email is already in use.", "Este correo ya está en uso.", "Imèl sa a deja itilize.", "Este e-mail já está em uso.", "هذا البريد الإلكتروني مستخدم بالفعل.", "Diese E-Mail wird bereits verwendet.", "Questa e-mail è già in uso.", "该邮箱已被使用。"},
+        {"srv_expired", "Ce billet ou cet événement a expiré.", "This ticket or event has expired.", "Esta entrada o evento ha caducado.", "Tikè oswa evènman sa a ekspire.", "Este ingresso ou evento expirou.", "انتهت صلاحية هذه التذكرة أو الفعالية.", "Dieses Ticket oder diese Veranstaltung ist abgelaufen.", "Questo biglietto o evento è scaduto.", "该票券或活动已过期。"},
+        {"srv_not_found", "Introuvable.", "Not found.", "No encontrado.", "Pa jwenn.", "Não encontrado.", "غير موجود.", "Nicht gefunden.", "Non trovato.", "未找到。"},
+        {"srv_server_error", "Erreur du serveur. Réessayez.", "Server error. Try again.", "Error del servidor. Inténtalo de nuevo.", "Erè sèvè. Eseye ankò.", "Erro do servidor. Tente novamente.", "خطأ في الخادم. حاول مرة أخرى.", "Serverfehler. Versuche es erneut.", "Errore del server. Riprova.", "服务器错误，请重试。"},
+        {"srv_image_too_large", "Image trop lourde. Choisissez une image plus légère.", "Image too large. Choose a smaller image.", "Imagen demasiado pesada. Elige una más ligera.", "Imaj la twò lou. Chwazi yon imaj ki pi lejè.", "Imagem muito pesada. Escolha uma mais leve.", "الصورة كبيرة جداً. اختر صورة أخف.", "Bild zu groß. Wähle ein kleineres Bild.", "Immagine troppo pesante. Scegline una più leggera.", "图片太大，请选择较小的图片。"},
+        {"srv_invalid_image_format", "Format d’image non pris en charge (JPG, PNG ou WebP).", "Unsupported image format (JPG, PNG or WebP).", "Formato de imagen no admitido (JPG, PNG o WebP).", "Fòma imaj sa a pa sipòte (JPG, PNG oswa WebP).", "Formato de imagem não suportado (JPG, PNG ou WebP).", "تنسيق الصورة غير مدعوم (JPG أو PNG أو WebP).", "Bildformat nicht unterstützt (JPG, PNG oder WebP).", "Formato immagine non supportato (JPG, PNG o WebP).", "不支持的图片格式（JPG、PNG 或 WebP）。"},
+        {"srv_auth_unavailable", "Connexion au service impossible. Réessayez.", "Cannot reach the sign-in service. Try again.", "No se pudo conectar con el servicio de acceso. Inténtalo de nuevo.", "Pa ka konekte ak sèvis koneksyon an. Eseye ankò.", "Não foi possível acessar o serviço de login. Tente novamente.", "تعذر الاتصال بخدمة تسجيل الدخول. حاول مرة أخرى.", "Anmeldedienst nicht erreichbar. Versuche es erneut.", "Impossibile raggiungere il servizio di accesso. Riprova.", "无法连接登录服务，请重试。"}
     };
 
     private java.util.HashMap<String, String[]> evDict;
@@ -8800,4 +8832,1264 @@ public class ManaplaceUtils extends AndroidNonvisibleComponent implements Activi
     @SimpleEvent(description = "Déclenché sur « Annuler » du dialogue de suppression : ferme ton dialogue sans supprimer.")
     public void OnDeleteMessageCancel() {
         EventDispatcher.dispatchEvent(this, "OnDeleteMessageCancel");
-    }}
+    }
+
+    // =========================================================================
+    // SÉCURITÉ DES BILLETS : TOTP (RFC 6238, HMAC-SHA1) + générateur de QR code
+    // =========================================================================
+    private static final class EvTotp {
+        static byte[] hex(String s) {
+            if (s == null || s.length() < 16 || s.length() % 2 != 0) return null;
+            byte[] r = new byte[s.length() / 2];
+            for (int i = 0; i < r.length; i++) {
+                int hi = Character.digit(s.charAt(2 * i), 16);
+                int lo = Character.digit(s.charAt(2 * i + 1), 16);
+                if (hi < 0 || lo < 0) return null;
+                r[i] = (byte) (hi * 16 + lo);
+            }
+            return r;
+        }
+
+        static String code(byte[] key, long counter, int digits) throws Exception {
+            javax.crypto.Mac mac = javax.crypto.Mac.getInstance("HmacSHA1");
+            mac.init(new javax.crypto.spec.SecretKeySpec(key, "HmacSHA1"));
+            byte[] msg = new byte[8];
+            for (int i = 7; i >= 0; i--) {
+                msg[i] = (byte) (counter & 0xFF);
+                counter >>>= 8;
+            }
+            byte[] h = mac.doFinal(msg);
+            int off = h[h.length - 1] & 0x0F;
+            int bin = ((h[off] & 0x7F) << 24) | ((h[off + 1] & 0xFF) << 16)
+                    | ((h[off + 2] & 0xFF) << 8) | (h[off + 3] & 0xFF);
+            long mod = 1;
+            for (int i = 0; i < digits; i++) mod *= 10;
+            String s = Long.toString(bin % mod);
+            while (s.length() < digits) s = "0" + s;
+            return s;
+        }
+    }
+
+    private static final class EvQr {
+        private static final int[] ECC_M = {0, 10, 16, 26, 18, 24, 16};
+        private static final int[] BLOCKS_M = {0, 1, 1, 1, 2, 2, 4};
+        private final int size;
+        private final boolean[][] modules;
+        private final boolean[][] isFunction;
+
+        // Retourne la matrice de modules (vrai = noir) ; versions 1 à 6, correction M
+        static boolean[][] encode(String text) throws Exception {
+            byte[] data = text.getBytes("UTF-8");
+            int ver = -1;
+            for (int v = 1; v <= 6; v++) {
+                if (12 + data.length * 8 <= numDataCodewords(v) * 8) {
+                    ver = v;
+                    break;
+                }
+            }
+            if (ver < 0) throw new IllegalArgumentException("Texte trop long pour le QR code.");
+            int cap = numDataCodewords(ver);
+            int[] bits = new int[cap * 8];
+            int n = 0;
+            n = append(bits, n, 0x4, 4);
+            n = append(bits, n, data.length, 8);
+            for (byte b : data) n = append(bits, n, b & 0xFF, 8);
+            n += Math.min(4, bits.length - n);
+            n = (n + 7) / 8 * 8;
+            byte[] cw = new byte[cap];
+            for (int i = 0; i < n; i++) cw[i >>> 3] |= bits[i] << (7 - (i & 7));
+            int pad = 0xEC;
+            for (int i = n / 8; i < cap; i++) {
+                cw[i] = (byte) pad;
+                pad ^= 0xEC ^ 0x11;
+            }
+            return new EvQr(ver, cw).modules;
+        }
+
+        private static int append(int[] bits, int n, int val, int len) {
+            for (int i = len - 1; i >= 0; i--) bits[n++] = (val >>> i) & 1;
+            return n;
+        }
+
+        private static int numRawDataModules(int ver) {
+            int result = (16 * ver + 128) * ver + 64;
+            if (ver >= 2) {
+                int numAlign = ver / 7 + 2;
+                result -= (25 * numAlign - 10) * numAlign - 55;
+            }
+            return result;
+        }
+
+        private static int numDataCodewords(int ver) {
+            return numRawDataModules(ver) / 8 - ECC_M[ver] * BLOCKS_M[ver];
+        }
+
+        private EvQr(int ver, byte[] dataCodewords) {
+            size = ver * 4 + 17;
+            modules = new boolean[size][size];
+            isFunction = new boolean[size][size];
+            drawFunctionPatterns(ver);
+            drawCodewords(addEccAndInterleave(ver, dataCodewords));
+            int best = 0;
+            int bestPenalty = Integer.MAX_VALUE;
+            for (int m = 0; m < 8; m++) {
+                applyMask(m);
+                drawFormatBits(m);
+                int p = penalty();
+                if (p < bestPenalty) {
+                    best = m;
+                    bestPenalty = p;
+                }
+                applyMask(m);
+            }
+            applyMask(best);
+            drawFormatBits(best);
+        }
+
+        private void setFunction(int x, int y, boolean dark) {
+            modules[y][x] = dark;
+            isFunction[y][x] = true;
+        }
+
+        private void drawFunctionPatterns(int ver) {
+            for (int i = 0; i < size; i++) {
+                setFunction(6, i, i % 2 == 0);
+                setFunction(i, 6, i % 2 == 0);
+            }
+            drawFinder(3, 3);
+            drawFinder(size - 4, 3);
+            drawFinder(3, size - 4);
+            if (ver >= 2) {
+                int c = size - 7;
+                for (int dy = -2; dy <= 2; dy++)
+                    for (int dx = -2; dx <= 2; dx++)
+                        setFunction(c + dx, c + dy, Math.max(Math.abs(dx), Math.abs(dy)) != 1);
+            }
+            drawFormatBits(0);
+        }
+
+        private void drawFinder(int x, int y) {
+            for (int dy = -4; dy <= 4; dy++) {
+                for (int dx = -4; dx <= 4; dx++) {
+                    int dist = Math.max(Math.abs(dx), Math.abs(dy));
+                    int xx = x + dx, yy = y + dy;
+                    if (xx >= 0 && xx < size && yy >= 0 && yy < size)
+                        setFunction(xx, yy, dist != 2 && dist != 4);
+                }
+            }
+        }
+
+        private void drawFormatBits(int msk) {
+            int data = msk; // niveau M = 00
+            int rem = data;
+            for (int i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+            int bits = (data << 10 | rem) ^ 0x5412;
+            for (int i = 0; i <= 5; i++) setFunction(8, i, bit(bits, i));
+            setFunction(8, 7, bit(bits, 6));
+            setFunction(8, 8, bit(bits, 7));
+            setFunction(7, 8, bit(bits, 8));
+            for (int i = 9; i < 15; i++) setFunction(14 - i, 8, bit(bits, i));
+            for (int i = 0; i < 8; i++) setFunction(size - 1 - i, 8, bit(bits, i));
+            for (int i = 8; i < 15; i++) setFunction(8, size - 15 + i, bit(bits, i));
+            setFunction(8, size - 8, true);
+        }
+
+        private static boolean bit(int x, int i) {
+            return ((x >>> i) & 1) != 0;
+        }
+
+        private byte[] addEccAndInterleave(int ver, byte[] data) {
+            int numBlocks = BLOCKS_M[ver];
+            int blockEccLen = ECC_M[ver];
+            int rawCodewords = numRawDataModules(ver) / 8;
+            int numShortBlocks = numBlocks - rawCodewords % numBlocks;
+            int shortBlockLen = rawCodewords / numBlocks;
+            byte[][] blocks = new byte[numBlocks][];
+            byte[] rsDiv = rsDivisor(blockEccLen);
+            for (int i = 0, k = 0; i < numBlocks; i++) {
+                byte[] dat = java.util.Arrays.copyOfRange(data, k,
+                        k + shortBlockLen - blockEccLen + (i < numShortBlocks ? 0 : 1));
+                k += dat.length;
+                byte[] block = java.util.Arrays.copyOf(dat, shortBlockLen + 1);
+                byte[] ecc = rsRemainder(dat, rsDiv);
+                System.arraycopy(ecc, 0, block, block.length - blockEccLen, ecc.length);
+                blocks[i] = block;
+            }
+            byte[] result = new byte[rawCodewords];
+            for (int i = 0, k = 0; i < blocks[0].length; i++) {
+                for (int j = 0; j < blocks.length; j++) {
+                    if (i != shortBlockLen - blockEccLen || j >= numShortBlocks) {
+                        result[k] = blocks[j][i];
+                        k++;
+                    }
+                }
+            }
+            return result;
+        }
+
+        private void drawCodewords(byte[] data) {
+            int i = 0;
+            for (int right = size - 1; right >= 1; right -= 2) {
+                if (right == 6) right = 5;
+                for (int vert = 0; vert < size; vert++) {
+                    for (int j = 0; j < 2; j++) {
+                        int x = right - j;
+                        boolean upward = ((right + 1) & 2) == 0;
+                        int y = upward ? size - 1 - vert : vert;
+                        if (!isFunction[y][x] && i < data.length * 8) {
+                            modules[y][x] = bit(data[i >>> 3], 7 - (i & 7));
+                            i++;
+                        }
+                    }
+                }
+            }
+        }
+
+        private void applyMask(int msk) {
+            for (int y = 0; y < size; y++) {
+                for (int x = 0; x < size; x++) {
+                    boolean invert;
+                    switch (msk) {
+                        case 0: invert = (x + y) % 2 == 0; break;
+                        case 1: invert = y % 2 == 0; break;
+                        case 2: invert = x % 3 == 0; break;
+                        case 3: invert = (x + y) % 3 == 0; break;
+                        case 4: invert = (x / 3 + y / 2) % 2 == 0; break;
+                        case 5: invert = x * y % 2 + x * y % 3 == 0; break;
+                        case 6: invert = (x * y % 2 + x * y % 3) % 2 == 0; break;
+                        default: invert = ((x + y) % 2 + x * y % 3) % 2 == 0; break;
+                    }
+                    modules[y][x] ^= invert & !isFunction[y][x];
+                }
+            }
+        }
+
+        private int penalty() {
+            int result = 0;
+            for (int pass = 0; pass < 2; pass++) {
+                for (int a = 0; a < size; a++) {
+                    int run = 1;
+                    for (int b = 1; b < size; b++) {
+                        boolean cur = pass == 0 ? modules[a][b] : modules[b][a];
+                        boolean prev = pass == 0 ? modules[a][b - 1] : modules[b - 1][a];
+                        if (cur == prev) {
+                            run++;
+                            if (run == 5) result += 3;
+                            else if (run > 5) result++;
+                        } else {
+                            run = 1;
+                        }
+                    }
+                    for (int b = 0; b + 10 < size; b++) {
+                        if (pattern(pass, a, b, true) || pattern(pass, a, b, false)) result += 40;
+                    }
+                }
+            }
+            int dark = 0;
+            for (int y = 0; y < size; y++) {
+                for (int x = 0; x < size; x++) {
+                    if (modules[y][x]) dark++;
+                    if (x + 1 < size && y + 1 < size) {
+                        boolean c = modules[y][x];
+                        if (c == modules[y][x + 1] && c == modules[y + 1][x] && c == modules[y + 1][x + 1])
+                            result += 3;
+                    }
+                }
+            }
+            int total = size * size;
+            int k = (Math.abs(dark * 20 - total * 10) + total - 1) / total - 1;
+            return result + Math.max(0, k) * 10;
+        }
+
+        private boolean pattern(int pass, int a, int b, boolean first) {
+            boolean[] p = first
+                    ? new boolean[]{true, false, true, true, true, false, true, false, false, false, false}
+                    : new boolean[]{false, false, false, false, true, false, true, true, true, false, true};
+            for (int i = 0; i < 11; i++) {
+                boolean v = pass == 0 ? modules[a][b + i] : modules[b + i][a];
+                if (v != p[i]) return false;
+            }
+            return true;
+        }
+
+        private static byte[] rsDivisor(int degree) {
+            byte[] result = new byte[degree];
+            result[degree - 1] = 1;
+            int root = 1;
+            for (int i = 0; i < degree; i++) {
+                for (int j = 0; j < result.length; j++) {
+                    result[j] = (byte) rsMultiply(result[j] & 0xFF, root);
+                    if (j + 1 < result.length) result[j] ^= result[j + 1];
+                }
+                root = rsMultiply(root, 0x02);
+            }
+            return result;
+        }
+
+        private static byte[] rsRemainder(byte[] data, byte[] divisor) {
+            byte[] result = new byte[divisor.length];
+            for (byte b : data) {
+                int factor = (b ^ result[0]) & 0xFF;
+                System.arraycopy(result, 1, result, 0, result.length - 1);
+                result[result.length - 1] = 0;
+                for (int i = 0; i < result.length; i++)
+                    result[i] ^= rsMultiply(divisor[i] & 0xFF, factor);
+            }
+            return result;
+        }
+
+        private static int rsMultiply(int x, int y) {
+            int z = 0;
+            for (int i = 7; i >= 0; i--) {
+                z = (z << 1) ^ ((z >>> 7) * 0x11D);
+                z ^= ((y >>> i) & 1) * x;
+            }
+            return z;
+        }
+    }
+
+
+    // ---------------------- QR TOTP affiché sur le téléphone -----------------
+    private static final int EV_TOTP_PERIOD = 5;
+    private static final long EV_PURGE_GRACE_MS = 6L * 3600L * 1000L;
+    private int evTotpTolerance = 1;
+    private boolean evTimeLoaded = false;
+    private boolean evTimeSynced = false;
+    private long evSyncServerMs = 0L;
+    private long evSyncElapsed = 0L;
+    private long evSyncWallOffset = 0L;
+    private int evSyncBoot = -1;
+    private long evLastPurge = 0L;
+    private ViewGroup evQrTarget;
+    private ImageView evQrImage;
+    private String evQrTicketId = "";
+    private byte[] evQrKey;
+    private android.os.Handler evQrHandler;
+    private Runnable evQrRunnable;
+    private boolean evSecureManual = false;
+
+    private static boolean evValidId(String id) {
+        return id != null && id.matches("[A-Za-z0-9_-]{1,40}");
+    }
+
+    // ---- Heure du serveur (insensible à l'horloge du téléphone) ----
+    private android.content.SharedPreferences evTimePrefs() {
+        return context.getSharedPreferences("SevenTime", Context.MODE_PRIVATE);
+    }
+
+    private int evBootCount() {
+        try {
+            return android.provider.Settings.Global.getInt(context.getContentResolver(), "boot_count", -1);
+        } catch (Exception e) {
+            return -1;
+        }
+    }
+
+    private void evLoadTime() {
+        if (evTimeLoaded) return;
+        evTimeLoaded = true;
+        android.content.SharedPreferences p = evTimePrefs();
+        if (p.contains("server")) {
+            evSyncServerMs = p.getLong("server", 0L);
+            evSyncElapsed = p.getLong("elapsed", 0L);
+            evSyncWallOffset = p.getLong("offset", 0L);
+            evSyncBoot = p.getInt("boot", -1);
+            evTimeSynced = evSyncServerMs > 0L;
+        }
+    }
+
+    private void evSaveTime() {
+        evTimePrefs().edit().putLong("server", evSyncServerMs).putLong("elapsed", evSyncElapsed)
+                .putLong("offset", evSyncWallOffset).putInt("boot", evSyncBoot).apply();
+    }
+
+    // Heure du serveur en millisecondes, ou -1 si elle n'a jamais été synchronisée
+    private long evNow() {
+        evLoadTime();
+        if (!evTimeSynced) return -1L;
+        long el = android.os.SystemClock.elapsedRealtime();
+        int boot = evBootCount();
+        boolean rebooted = el < evSyncElapsed || (boot >= 0 && evSyncBoot >= 0 && boot != evSyncBoot);
+        if (!rebooted) return evSyncServerMs + (el - evSyncElapsed);
+        long now = System.currentTimeMillis() + evSyncWallOffset;
+        evSyncServerMs = now;
+        evSyncElapsed = el;
+        evSyncBoot = boot;
+        evSaveTime();
+        return now;
+    }
+
+    @SimpleFunction(description = "Synchronise l'heure avec celle du serveur (millisecondes, ex. le champ now de sa réponse). À appeler quand l'acheteur reçoit son billet et quand le contrôleur charge les billets. Ensuite, l'heure du téléphone n'a plus d'importance : même s'il change l'horloge, le code reste juste.")
+    public void SyncServerTime(double serverTimeMillis) {
+        if (serverTimeMillis < 1.6e12 || serverTimeMillis > 4.1e12) {
+            OnError("SyncServerTime: heure invalide (millisecondes attendues).");
+            return;
+        }
+        evTimeLoaded = true;
+        evSyncServerMs = (long) serverTimeMillis;
+        evSyncElapsed = android.os.SystemClock.elapsedRealtime();
+        evSyncWallOffset = evSyncServerMs - System.currentTimeMillis();
+        evSyncBoot = evBootCount();
+        evTimeSynced = true;
+        evSaveTime();
+    }
+
+    @SimpleFunction(description = "Vrai si l'heure a déjà été synchronisée avec le serveur sur ce téléphone.")
+    public boolean IsTimeSynced() {
+        evLoadTime();
+        return evTimeSynced;
+    }
+
+    @SimpleFunction(description = "Retourne l'heure du serveur actuelle en millisecondes (0 si elle n'a jamais été synchronisée).")
+    public double GetServerTime() {
+        long n = evNow();
+        return n < 0 ? 0 : n;
+    }
+
+    @SimpleEvent(description = "Déclenché quand un QR ou un scan est refusé parce que l'heure n'a jamais été synchronisée : appelle ton serveur puis SyncServerTime.")
+    public void OnTimeSyncNeeded() {
+        EventDispatcher.dispatchEvent(this, "OnTimeSyncNeeded");
+    }
+
+    // ---- Coffre chiffré (Android Keystore) ----
+    private android.content.SharedPreferences evVaultPrefs() {
+        return context.getSharedPreferences("SevenVault", Context.MODE_PRIVATE);
+    }
+
+    private javax.crypto.SecretKey evVaultKey() throws Exception {
+        java.security.KeyStore ks = java.security.KeyStore.getInstance("AndroidKeyStore");
+        ks.load(null);
+        if (!ks.containsAlias("seven_vault")) {
+            javax.crypto.KeyGenerator kg = javax.crypto.KeyGenerator.getInstance(
+                    android.security.keystore.KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
+            kg.init(new android.security.keystore.KeyGenParameterSpec.Builder("seven_vault",
+                    android.security.keystore.KeyProperties.PURPOSE_ENCRYPT
+                            | android.security.keystore.KeyProperties.PURPOSE_DECRYPT)
+                    .setBlockModes(android.security.keystore.KeyProperties.BLOCK_MODE_GCM)
+                    .setEncryptionPaddings(android.security.keystore.KeyProperties.ENCRYPTION_PADDING_NONE)
+                    .setKeySize(256)
+                    .build());
+            kg.generateKey();
+        }
+        return (javax.crypto.SecretKey) ks.getKey("seven_vault", null);
+    }
+
+    private String evSeal(String plain) throws Exception {
+        byte[] raw = plain.getBytes("UTF-8");
+        if (android.os.Build.VERSION.SDK_INT < 23)
+            return "p:" + android.util.Base64.encodeToString(raw, android.util.Base64.NO_WRAP);
+        javax.crypto.Cipher c = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
+        c.init(javax.crypto.Cipher.ENCRYPT_MODE, evVaultKey());
+        byte[] iv = c.getIV();
+        byte[] ct = c.doFinal(raw);
+        return "v1:" + android.util.Base64.encodeToString(iv, android.util.Base64.NO_WRAP)
+                + ":" + android.util.Base64.encodeToString(ct, android.util.Base64.NO_WRAP);
+    }
+
+    private String evOpen(String sealed) throws Exception {
+        if (sealed.startsWith("p:"))
+            return new String(android.util.Base64.decode(sealed.substring(2), android.util.Base64.NO_WRAP), "UTF-8");
+        String[] p = sealed.split(":");
+        if (p.length != 3 || !"v1".equals(p[0])) throw new IllegalArgumentException("données illisibles");
+        byte[] iv = android.util.Base64.decode(p[1], android.util.Base64.NO_WRAP);
+        byte[] ct = android.util.Base64.decode(p[2], android.util.Base64.NO_WRAP);
+        javax.crypto.Cipher c = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
+        c.init(javax.crypto.Cipher.DECRYPT_MODE, evVaultKey(), new javax.crypto.spec.GCMParameterSpec(128, iv));
+        return new String(c.doFinal(ct), "UTF-8");
+    }
+
+    @SimpleFunction(description = "Enregistre le secret d'un billet reçu du serveur, CHIFFRÉ sur le téléphone (coffre Android). expiryMillis = date d'expiration du billet en millisecondes (heure du serveur, 0 = jamais) : le secret est effacé automatiquement quelques heures après.")
+    public void SaveTicketSecret(String ticketId, String secretHex, double expiryMillis) {
+        try {
+            if (!evValidId(ticketId))
+                throw new IllegalArgumentException("identifiant de billet invalide (lettres, chiffres, _ et - seulement)");
+            if (EvTotp.hex(secretHex) == null)
+                throw new IllegalArgumentException("secret invalide (hexadécimal, 16 caractères minimum)");
+            org.json.JSONObject o = new org.json.JSONObject().put("s", secretHex).put("exp", (long) expiryMillis);
+            evVaultPrefs().edit().putString("sec_" + ticketId, evSeal(o.toString())).apply();
+            evPurgeExpired(false);
+        } catch (Exception e) {
+            OnError("SaveTicketSecret: " + e.getMessage());
+        }
+    }
+
+    @SimpleFunction(description = "Supprime du téléphone le secret d'un billet.")
+    public void RemoveTicketSecret(String ticketId) {
+        evVaultPrefs().edit().remove("sec_" + ticketId).apply();
+    }
+
+    @SimpleFunction(description = "Vrai si le secret de ce billet est enregistré sur le téléphone.")
+    public boolean HasTicketSecret(String ticketId) {
+        return evVaultPrefs().contains("sec_" + ticketId);
+    }
+
+    private byte[] evSecretFor(String ticketId) throws Exception {
+        if (!evValidId(ticketId)) throw new IllegalArgumentException("identifiant de billet invalide");
+        String raw = evVaultPrefs().getString("sec_" + ticketId, "");
+        if (raw.isEmpty()) throw new IllegalArgumentException("billet introuvable : appelle SaveTicketSecret");
+        org.json.JSONObject o = new org.json.JSONObject(evOpen(raw));
+        long exp = o.optLong("exp", 0L);
+        long now = evNow();
+        if (exp > 0 && now > 0 && now > exp + EV_PURGE_GRACE_MS) {
+            evVaultPrefs().edit().remove("sec_" + ticketId).apply();
+            throw new IllegalArgumentException("billet expiré");
+        }
+        byte[] key = EvTotp.hex(o.optString("s", ""));
+        if (key == null) throw new IllegalArgumentException("secret illisible");
+        return key;
+    }
+
+    // Efface les secrets et les billets de contrôle expirés (avec 6 h de délai)
+    private void evPurgeExpired(boolean force) {
+        long now = evNow();
+        if (now <= 0) return;
+        if (!force && now - evLastPurge < 600000L) return;
+        evLastPurge = now;
+        try {
+            android.content.SharedPreferences p = evVaultPrefs();
+            android.content.SharedPreferences.Editor ed = p.edit();
+            for (java.util.Map.Entry<String, ?> en : p.getAll().entrySet()) {
+                String k = en.getKey();
+                if (!(en.getValue() instanceof String)) continue;
+                try {
+                    if (k.startsWith("sec_")) {
+                        org.json.JSONObject o = new org.json.JSONObject(evOpen((String) en.getValue()));
+                        long exp = o.optLong("exp", 0L);
+                        if (exp > 0 && now > exp + EV_PURGE_GRACE_MS) ed.remove(k);
+                    } else if (k.startsWith("event_")) {
+                        org.json.JSONArray arr = new org.json.JSONArray(evOpen((String) en.getValue()));
+                        long max = 0L;
+                        boolean all = arr.length() > 0;
+                        for (int i = 0; i < arr.length(); i++) {
+                            long e = arr.getJSONObject(i).optLong("exp", 0L);
+                            if (e <= 0) all = false;
+                            else max = Math.max(max, e);
+                        }
+                        if (all && now > max + EV_PURGE_GRACE_MS) {
+                            String id = k.substring(6);
+                            ed.remove(k);
+                            evScanTickets.remove(id);
+                            evScanLog.remove(id);
+                            evScanPrefs().edit().remove("scans_" + id).apply();
+                        }
+                    }
+                } catch (Exception unreadable) {
+                    // entrée illisible : on la garde, elle échouera à l'usage
+                }
+            }
+            ed.apply();
+        } catch (Exception e) {
+            // nettoyage facultatif
+        }
+    }
+
+    @SimpleFunction(description = "Efface tout de suite les secrets et les billets de contrôle expirés (6 h après leur date d'expiration). À appeler au démarrage ; c'est aussi fait automatiquement à chaque utilisation.")
+    public void PurgeExpiredTickets() {
+        evPurgeExpired(true);
+    }
+
+    // ---- Identifiants de billets ----
+    @SimpleFunction(description = "Génère count identifiants de billets (1 à 1000) : le numéro suivi de lettres aléatoires imprévisibles, ex. 1kqzrvtmx, 2wbnhcjdp… letterCount = nombre de lettres (de 4 à 16, 8 par défaut). Retourne une liste JSON. Le vrai secret du billet reste séparé (donné par le serveur).")
+    public String GenerateTicketIds(int count, int letterCount) {
+        java.security.SecureRandom r = new java.security.SecureRandom();
+        int n = Math.max(1, Math.min(1000, count));
+        int len = letterCount < 4 ? 8 : Math.min(16, letterCount);
+        org.json.JSONArray arr = new org.json.JSONArray();
+        for (int i = 1; i <= n; i++) {
+            StringBuilder sb = new StringBuilder().append(i);
+            for (int j = 0; j < len; j++) sb.append((char) ('a' + r.nextInt(26)));
+            arr.put(sb.toString());
+        }
+        return arr.toString();
+    }
+
+    @SimpleFunction(description = "Retourne le numéro du billet (les chiffres au début de son identifiant, ex. 12 pour 12kqzrvtmx), ou 0.")
+    public int GetTicketNumber(String ticketId) {
+        if (ticketId == null) return 0;
+        int i = 0;
+        while (i < ticketId.length() && Character.isDigit(ticketId.charAt(i))) i++;
+        try {
+            return i == 0 ? 0 : Integer.parseInt(ticketId.substring(0, Math.min(i, 9)));
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    // ---- QR du billet ----
+    private String evPayload(String ticketId, byte[] key, long nowMs) throws Exception {
+        long counter = nowMs / 1000L / EV_TOTP_PERIOD;
+        return "S1." + ticketId + "." + counter + "." + EvTotp.code(key, counter, 8);
+    }
+
+    @SimpleFunction(description = "Calcule le texte du QR code du billet pour l'instant présent (TOTP, change toutes les 5 secondes, avec l'heure du serveur). Le secret est lu dans le coffre chiffré (SaveTicketSecret). Retourne vide si l'heure n'est pas synchronisée.")
+    public String GenerateTicketCode(String ticketId) {
+        try {
+            long now = evNow();
+            if (now < 0) {
+                OnTimeSyncNeeded();
+                OnError("GenerateTicketCode: heure non synchronisée (appelle SyncServerTime).");
+                return "";
+            }
+            return evPayload(ticketId, evSecretFor(ticketId), now);
+        } catch (Exception e) {
+            OnError("GenerateTicketCode: " + e.getMessage());
+            return "";
+        }
+    }
+
+    @SimpleFunction(description = "Retourne le nombre de secondes avant le prochain changement du code du QR (de 5 à 1).")
+    public int SecondsUntilNextCode() {
+        long n = evNow();
+        if (n < 0) n = System.currentTimeMillis();
+        return EV_TOTP_PERIOD - (int) ((n / 1000L) % EV_TOTP_PERIOD);
+    }
+
+    @SimpleFunction(description = "Interdit (vrai) ou autorise (faux) les captures d'écran et l'enregistrement d'écran de l'appli. BuildTicketQr l'active tout seul tant que le QR est affiché.")
+    public void SetScreenSecure(boolean on) {
+        evSecureManual = on;
+        evApplySecure(on);
+    }
+
+    private void evApplySecure(final boolean on) {
+        runOnUi(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    if (on) activity.getWindow().setFlags(
+                            android.view.WindowManager.LayoutParams.FLAG_SECURE,
+                            android.view.WindowManager.LayoutParams.FLAG_SECURE);
+                    else activity.getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+                } catch (Exception e) {
+                    OnError("SetScreenSecure: " + e.getMessage());
+                }
+            }
+        });
+    }
+
+    @SimpleFunction(description = "Nombre de périodes de 5 s acceptées avant et après l'instant du scan (1 par défaut : un code reste accepté environ 10 secondes).")
+    public void SetTotpTolerance(int steps) {
+        evTotpTolerance = Math.max(0, Math.min(4, steps));
+    }
+
+    @SimpleFunction(description = "Affiche le QR code du billet dans l'arrangement donné et le renouvelle tout seul toutes les 5 secondes (TOTP), sans appeler le serveur. Le secret vient du coffre chiffré (SaveTicketSecret) et l'heure du serveur de SyncServerTime. Les captures d'écran sont bloquées tant qu'il est affiché. Appelle StopTicketQr en quittant l'écran.")
+    public void BuildTicketQr(final AndroidViewComponent container, final String ticketId) {
+        if (container == null || container.getView() == null) {
+            OnError("BuildTicketQr: conteneur invalide.");
+            return;
+        }
+        evPurgeExpired(false);
+        final byte[] key;
+        try {
+            if (evNow() < 0) {
+                OnTimeSyncNeeded();
+                throw new IllegalArgumentException("heure non synchronisée (appelle SyncServerTime)");
+            }
+            key = evSecretFor(ticketId);
+        } catch (Exception e) {
+            OnError("BuildTicketQr: " + e.getMessage());
+            return;
+        }
+        runOnUi(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    ViewGroup target = realLayout(container);
+                    if (target == null) {
+                        OnError("BuildTicketQr: conteneur invalide.");
+                        return;
+                    }
+                    evQrStopLoop();
+                    evQrTarget = target;
+                    evQrTicketId = ticketId;
+                    evQrKey = key;
+                    target.removeAllViews();
+                    if (target instanceof LinearLayout) ((LinearLayout) target).setGravity(Gravity.CENTER);
+                    evQrImage = new ImageView(context);
+                    evQrImage.setBackground(evBg(Color.WHITE, 0, Color.WHITE, dpToPx(16)));
+                    evQrImage.setPadding(dp(12), dp(12), dp(12), dp(12));
+                    evQrImage.setScaleType(ImageView.ScaleType.FIT_XY);
+                    int side = wp(70f);
+                    if (target instanceof LinearLayout) {
+                        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(side, side);
+                        lp.gravity = Gravity.CENTER;
+                        target.addView(evQrImage, lp);
+                    } else {
+                        target.addView(evQrImage, new ViewGroup.LayoutParams(side, side));
+                    }
+                    evApplySecure(true);
+                    evQrHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+                    evQrRunnable = new Runnable() {
+                        @Override
+                        public void run() {
+                            evQrTick();
+                        }
+                    };
+                    evQrTick();
+                } catch (Exception e) {
+                    OnError("BuildTicketQr: " + e.getMessage());
+                }
+            }
+        });
+    }
+
+    private void evQrTick() {
+        if (evQrImage == null || evQrHandler == null || evQrKey == null) return;
+        long now = evNow();
+        if (now < 0) {
+            OnTimeSyncNeeded();
+            return;
+        }
+        try {
+            boolean[][] m = EvQr.encode(evPayload(evQrTicketId, evQrKey, now));
+            int q = 4;
+            int total = m.length + 2 * q;
+            int ms = Math.max(2, (wp(70f) - dp(24)) / total);
+            int px = ms * total;
+            int[] pixels = new int[px * px];
+            java.util.Arrays.fill(pixels, Color.WHITE);
+            for (int y = 0; y < m.length; y++) {
+                for (int x = 0; x < m.length; x++) {
+                    if (!m[y][x]) continue;
+                    for (int dy = 0; dy < ms; dy++) {
+                        int row = ((y + q) * ms + dy) * px + (x + q) * ms;
+                        for (int dx = 0; dx < ms; dx++) pixels[row + dx] = Color.BLACK;
+                    }
+                }
+            }
+            evQrImage.setImageBitmap(android.graphics.Bitmap.createBitmap(
+                    pixels, px, px, android.graphics.Bitmap.Config.ARGB_8888));
+        } catch (Exception e) {
+            OnError("QR : " + e.getMessage());
+        }
+        long delay = EV_TOTP_PERIOD * 1000L - (now % (EV_TOTP_PERIOD * 1000L)) + 30L;
+        evQrHandler.postDelayed(evQrRunnable, delay);
+    }
+
+    private void evQrStopLoop() {
+        if (evQrHandler != null && evQrRunnable != null) evQrHandler.removeCallbacks(evQrRunnable);
+        evQrHandler = null;
+        evQrRunnable = null;
+        evQrKey = null;
+    }
+
+    @SimpleFunction(description = "Arrête le renouvellement du QR code, vide l'arrangement et réautorise les captures d'écran (sauf si tu as appelé SetScreenSecure(vrai)).")
+    public void StopTicketQr() {
+        runOnUi(new Runnable() {
+            @Override
+            public void run() {
+                evQrStopLoop();
+                if (evQrTarget != null) evQrTarget.removeAllViews();
+                evQrImage = null;
+                if (!evSecureManual) evApplySecure(false);
+            }
+        });
+    }
+
+    // ------------------- Scan hors connexion (vérification TOTP) --------------
+    private static final class EvScanTicket {
+        byte[] key;
+        String name;
+        String seller;
+        long exp;
+    }
+
+    private final java.util.HashMap<String, java.util.HashMap<String, EvScanTicket>> evScanTickets =
+            new java.util.HashMap<String, java.util.HashMap<String, EvScanTicket>>();
+    private final java.util.HashMap<String, org.json.JSONObject> evScanLog =
+            new java.util.HashMap<String, org.json.JSONObject>();
+
+    private android.content.SharedPreferences evScanPrefs() {
+        return context.getSharedPreferences("SevenScan", Context.MODE_PRIVATE);
+    }
+
+    private java.util.HashMap<String, EvScanTicket> evParseTickets(String json) throws Exception {
+        java.util.HashMap<String, EvScanTicket> map = new java.util.HashMap<String, EvScanTicket>();
+        org.json.JSONArray arr = new org.json.JSONArray(json);
+        for (int i = 0; i < arr.length(); i++) {
+            org.json.JSONObject o = arr.getJSONObject(i);
+            String id = o.optString("id", "");
+            byte[] key = EvTotp.hex(o.optString("secret", ""));
+            if (!evValidId(id) || key == null)
+                throw new IllegalArgumentException("billet " + (i + 1) + " invalide (id ou secret)");
+            EvScanTicket t = new EvScanTicket();
+            t.key = key;
+            t.name = o.optString("name", "");
+            t.exp = o.optLong("exp", 0L);
+            t.seller = o.optString("seller", "");
+            map.put(id, t);
+        }
+        return map;
+    }
+
+    private java.util.HashMap<String, EvScanTicket> evTicketsFor(String eventId) throws Exception {
+        java.util.HashMap<String, EvScanTicket> m = evScanTickets.get(eventId);
+        if (m == null) {
+            String raw = evVaultPrefs().getString("event_" + eventId, "");
+            m = raw.isEmpty() ? new java.util.HashMap<String, EvScanTicket>() : evParseTickets(evOpen(raw));
+            evScanTickets.put(eventId, m);
+        }
+        return m;
+    }
+
+    private org.json.JSONObject evScans(String eventId) throws Exception {
+        org.json.JSONObject o = evScanLog.get(eventId);
+        if (o == null) {
+            o = new org.json.JSONObject(evScanPrefs().getString("scans_" + eventId, "{}"));
+            evScanLog.put(eventId, o);
+        }
+        return o;
+    }
+
+    private void evSaveScans(String eventId, org.json.JSONObject o) {
+        evScanPrefs().edit().putString("scans_" + eventId, o.toString()).apply();
+    }
+
+    private static String evFmtTime(long ms, String pattern) {
+        return new java.text.SimpleDateFormat(pattern, java.util.Locale.US).format(new java.util.Date(ms));
+    }
+
+    @SimpleFunction(description = "Enregistre sur le téléphone du contrôleur, CHIFFRÉS, les billets d'un événement pour scanner SANS internet. ticketsJson = liste JSON [{\"id\":\"1kqzrvtmx\",\"secret\":\"(hexadécimal)\",\"name\":\"VIP\",\"seller\":\"5569658hct\",\"exp\":1790000000000}] (name, seller, le vendeur du billet, et exp, date d'expiration en millisecondes, sont facultatifs). Un aidant ne charge que les billets de son lot : il ne peut donc pas vérifier les autres. Ils sont effacés automatiquement 6 h après l'expiration. À appeler avant l'événement, avec internet, juste après SyncServerTime.")
+    public void LoadEventTickets(String eventId, String ticketsJson) {
+        try {
+            if (!evValidId(eventId)) throw new IllegalArgumentException("identifiant d'événement invalide");
+            java.util.HashMap<String, EvScanTicket> m = evParseTickets(ticketsJson);
+            evScanTickets.put(eventId, m);
+            evVaultPrefs().edit().putString("event_" + eventId, evSeal(ticketsJson)).apply();
+            evPurgeExpired(false);
+        } catch (Exception e) {
+            OnError("LoadEventTickets: " + e.getMessage());
+        }
+    }
+
+    private boolean evCodeMatches(byte[] key, String counterText, String code, long nowMs) throws Exception {
+        long c = Long.parseLong(counterText);
+        long cur = nowMs / 1000L / EV_TOTP_PERIOD;
+        if (Math.abs(c - cur) > evTotpTolerance) return false;
+        byte[] exp = EvTotp.code(key, c, 8).getBytes("UTF-8");
+        return java.security.MessageDigest.isEqual(exp, code.getBytes("UTF-8"));
+    }
+
+    @SimpleFunction(description = "Vérifie un QR code scanné (texte lu par le scanner) SANS internet. Retourne et déclenche OnTicketScanned avec le statut : valid, already_scanned, invalid_code, invalid_format, unknown_ticket, expired ou clock_not_synced. Joue aussi le bip de PlayScanResult.")
+    public String VerifyTicketQr(String eventId, String qrText) {
+        String status;
+        String id = "";
+        String name = "";
+        String seller = "";
+        long at = 0L;
+        try {
+            evPurgeExpired(false);
+            long now = evNow();
+            if (now < 0) {
+                status = "clock_not_synced";
+                OnTimeSyncNeeded();
+            } else {
+                java.util.HashMap<String, EvScanTicket> tickets = evTicketsFor(eventId);
+                String[] p = qrText == null ? new String[0] : qrText.trim().split("\\.");
+                if (p.length != 4 || !"S1".equals(p[0]) || !evValidId(p[1])
+                        || !p[2].matches("\\d{1,12}") || !p[3].matches("\\d{8}")) {
+                    status = "invalid_format";
+                } else {
+                    id = p[1];
+                    EvScanTicket t = tickets.get(id);
+                    if (t == null) {
+                        status = "unknown_ticket";
+                    } else {
+                        name = t.name;
+                        seller = t.seller;
+                        org.json.JSONObject log = evScans(eventId);
+                        org.json.JSONObject prev = log.optJSONObject(id);
+                        if (t.exp > 0 && now > t.exp) {
+                            status = "expired";
+                        } else if (prev != null) {
+                            status = "already_scanned";
+                            at = prev.optLong("at", 0L);
+                        } else if (!evCodeMatches(t.key, p[2], p[3], now)) {
+                            status = "invalid_code";
+                        } else {
+                            status = "valid";
+                            at = now;
+                            log.put(id, new org.json.JSONObject().put("at", now).put("sync", false));
+                            evSaveScans(eventId, log);
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            OnError("VerifyTicketQr: " + e.getMessage());
+            status = "invalid_format";
+        }
+        String key = "valid".equals(status) ? "scan_valid"
+                : "already_scanned".equals(status) ? "scan_already"
+                : "unknown_ticket".equals(status) ? "scan_unknown"
+                : "expired".equals(status) ? "scan_expired"
+                : "clock_not_synced".equals(status) ? "scan_clock" : "scan_invalid";
+        String message = evT(key);
+        if ("already_scanned".equals(status) && at > 0) message += " · " + evFmtTime(at, "HH:mm:ss");
+        PlayScanResult("valid".equals(status));
+        OnTicketScanned(status, id, name, at > 0 ? evFmtTime(at, "dd/MM/yyyy HH:mm:ss") : "", message,
+                GetTicketNumber(id), seller);
+        return status;
+    }
+
+    @SimpleEvent(description = "Déclenché après VerifyTicketQr. status : valid, already_scanned, invalid_code, invalid_format, unknown_ticket, expired ou clock_not_synced. scannedAt : date et heure du scan (premier scan si déjà scanné). message : phrase déjà traduite à afficher (avec l'heure si déjà scanné). ticketNumber : numéro du billet (ex. 37). seller : vendeur qui a distribué ce billet (champ seller de la liste des billets).")
+    public void OnTicketScanned(String status, String ticketId, String ticketName, String scannedAt, String message,
+                                int ticketNumber, String seller) {
+        EventDispatcher.dispatchEvent(this, "OnTicketScanned", status, ticketId, ticketName, scannedAt, message,
+                ticketNumber, seller);
+    }
+
+    @SimpleFunction(description = "Retourne les scans valides faits sans internet et pas encore envoyés au serveur : liste JSON [{\"id\":\"1kqzrvtmx\",\"at\":1790000000000}].")
+    public String GetPendingScans(String eventId) {
+        org.json.JSONArray out = new org.json.JSONArray();
+        try {
+            org.json.JSONObject log = evScans(eventId);
+            java.util.Iterator<String> it = log.keys();
+            while (it.hasNext()) {
+                String id = it.next();
+                org.json.JSONObject r = log.getJSONObject(id);
+                if (!r.optBoolean("sync", false))
+                    out.put(new org.json.JSONObject().put("id", id).put("at", r.optLong("at", 0L)));
+            }
+        } catch (Exception e) {
+            OnError("GetPendingScans: " + e.getMessage());
+        }
+        return out.toString();
+    }
+
+    @SimpleFunction(description = "Marque tous les scans actuels comme envoyés au serveur (à appeler quand le serveur a confirmé la réception).")
+    public void MarkScansSynced(String eventId) {
+        try {
+            org.json.JSONObject log = evScans(eventId);
+            java.util.Iterator<String> it = log.keys();
+            while (it.hasNext()) log.getJSONObject(it.next()).put("sync", true);
+            evSaveScans(eventId, log);
+        } catch (Exception e) {
+            OnError("MarkScansSynced: " + e.getMessage());
+        }
+    }
+
+    @SimpleFunction(description = "Ajoute les scans faits par un autre contrôleur (liste JSON [{\"id\":\"1kqzrvtmx\",\"at\":1790000000000}] reçue du serveur) pour qu'un billet déjà scanné ailleurs soit refusé ici aussi.")
+    public void MergeRemoteScans(String eventId, String scansJson) {
+        try {
+            org.json.JSONObject log = evScans(eventId);
+            org.json.JSONArray arr = new org.json.JSONArray(scansJson);
+            for (int i = 0; i < arr.length(); i++) {
+                org.json.JSONObject o = arr.getJSONObject(i);
+                String id = o.optString("id", "");
+                long at = o.optLong("at", 0L);
+                if (!evValidId(id)) continue;
+                org.json.JSONObject prev = log.optJSONObject(id);
+                if (prev == null) log.put(id, new org.json.JSONObject().put("at", at).put("sync", true));
+                else if (at > 0 && at < prev.optLong("at", Long.MAX_VALUE)) prev.put("at", at);
+            }
+            evSaveScans(eventId, log);
+        } catch (Exception e) {
+            OnError("MergeRemoteScans: " + e.getMessage());
+        }
+    }
+
+    @SimpleFunction(description = "Supprime du téléphone les billets et les scans enregistrés d'un événement.")
+    public void ClearEventTickets(String eventId) {
+        evScanTickets.remove(eventId);
+        evScanLog.remove(eventId);
+        evVaultPrefs().edit().remove("event_" + eventId).apply();
+        evScanPrefs().edit().remove("scans_" + eventId).apply();
+    }
+
+    // ------------- Envoi de l'image du billet (empreinte visuelle) -----------
+    private static int evGrayPx(int p) {
+        return (int) (0.299 * ((p >> 16) & 255) + 0.587 * ((p >> 8) & 255) + 0.114 * (p & 255));
+    }
+
+    // Empreinte visuelle 64 bits (dHash) : deux images qui se ressemblent ont des empreintes proches
+    private static String evDHash(android.graphics.Bitmap src) {
+        android.graphics.Bitmap s = android.graphics.Bitmap.createScaledBitmap(src, 9, 8, true);
+        long h = 0L;
+        for (int y = 0; y < 8; y++) {
+            for (int x = 0; x < 8; x++) {
+                h <<= 1;
+                if (evGrayPx(s.getPixel(x, y)) > evGrayPx(s.getPixel(x + 1, y))) h |= 1L;
+            }
+        }
+        if (s != src) s.recycle();
+        return String.format(java.util.Locale.US, "%016x", h);
+    }
+
+    private android.graphics.Bitmap evLoadBitmap(String uri, int maxSide) throws Exception {
+        android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+        o.inJustDecodeBounds = true;
+        java.io.InputStream in = evOpenImage(uri);
+        android.graphics.BitmapFactory.decodeStream(in, null, o);
+        in.close();
+        int sample = 1;
+        while (o.outWidth / sample > maxSide * 2 || o.outHeight / sample > maxSide * 2) sample *= 2;
+        o = new android.graphics.BitmapFactory.Options();
+        o.inSampleSize = sample;
+        in = evOpenImage(uri);
+        android.graphics.Bitmap b = android.graphics.BitmapFactory.decodeStream(in, null, o);
+        in.close();
+        if (b == null) throw new IllegalArgumentException("image illisible");
+        int big = Math.max(b.getWidth(), b.getHeight());
+        if (big > maxSide) {
+            float k = (float) maxSide / big;
+            b = android.graphics.Bitmap.createScaledBitmap(b, Math.round(b.getWidth() * k), Math.round(b.getHeight() * k), true);
+        }
+        return b;
+    }
+
+    private java.io.InputStream evOpenImage(String uri) throws Exception {
+        if (uri.startsWith("content://") || uri.startsWith("file://"))
+            return context.getContentResolver().openInputStream(android.net.Uri.parse(uri));
+        return new java.io.FileInputStream(uri);
+    }
+
+    @SimpleFunction(description = "Envoie l'image du billet au serveur (POST sur endpointUrl, ex. https://ton-serveur/images) avec le jeton de l'utilisateur. L'appli la réduit en JPEG (environ 300 Ko, 1080 px, car le serveur garde les images dans sa base) et calcule son empreinte visuelle : le serveur refuse l'image si un autre compte l'a déjà utilisée (même copie recadrée ou recompressée). Réponse dans OnImageUploadResponse (image_id à envoyer à la création de l'événement).")
+    public void UploadImage(final String endpointUrl, final String bearerToken, final String imageUri) {
+        AsynchUtil.runAsynchronously(new Runnable() {
+            @Override
+            public void run() {
+                HttpURLConnection conn = null;
+                try {
+                    android.graphics.Bitmap bmp = evLoadBitmap(imageUri, 1080);
+                    String ph = evDHash(bmp);
+                    byte[] data = null;
+                    int[] qualities = {82, 72, 62, 52, 42};
+                    for (int attempt = 0; attempt < 5; attempt++) {
+                        for (int q : qualities) {
+                            java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+                            bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, q, bos);
+                            data = bos.toByteArray();
+                            if (data.length <= 300000) break;
+                        }
+                        if (data.length <= 300000) break;
+                        bmp = android.graphics.Bitmap.createScaledBitmap(bmp,
+                                Math.max(200, Math.round(bmp.getWidth() * 0.8f)),
+                                Math.max(200, Math.round(bmp.getHeight() * 0.8f)), true);
+                    }
+                    if (data.length > 380000) {
+                        activity.runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                OnImageUploadResponse(413, "{\"error\":\"image_too_large\"}");
+                            }
+                        });
+                        return;
+                    }
+                    conn = (HttpURLConnection) new URL(endpointUrl).openConnection();
+                    conn.setConnectTimeout(15000);
+                    conn.setReadTimeout(30000);
+                    conn.setRequestMethod("POST");
+                    conn.setDoOutput(true);
+                    conn.setFixedLengthStreamingMode(data.length);
+                    conn.setRequestProperty("Content-Type", "image/jpeg");
+                    conn.setRequestProperty("X-Phash", ph);
+                    if (bearerToken != null && !bearerToken.isEmpty())
+                        conn.setRequestProperty("Authorization", "Bearer " + bearerToken);
+                    OutputStream os = conn.getOutputStream();
+                    os.write(data);
+                    os.close();
+                    final int code = conn.getResponseCode();
+                    final String content = lireFlux(code < 400 ? conn.getInputStream() : conn.getErrorStream());
+                    activity.runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            OnImageUploadResponse(code, content);
+                        }
+                    });
+                } catch (final Exception e) {
+                    activity.runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            OnImageUploadResponse(500, String.valueOf(e.getMessage()));
+                        }
+                    });
+                } finally {
+                    if (conn != null) conn.disconnect();
+                }
+            }
+        });
+    }
+
+    @SimpleEvent(description = "Déclenché après UploadImage : responseCode 201 ou 200 = image acceptée (responseContent contient image_id), 409 = image déjà utilisée par un autre compte (voir GetServerErrorMessage).")
+    public void OnImageUploadResponse(int responseCode, String responseContent) {
+        EventDispatcher.dispatchEvent(this, "OnImageUploadResponse", responseCode, responseContent);
+    }
+
+    // ----------------- Messages d'erreur du serveur, traduits ----------------
+    @SimpleFunction(description = "Retourne le message traduit d'un code d'erreur du serveur (event_exists, image_used, rate_limited, unauthorized, premium_required, trial_expired, limit_reached, invalid_request, event_suspended, already_sold, lot_taken, lot_has_sold, code_invalid, not_authorized, invalid_credentials, email_taken, expired, not_found).")
+    public String GetServerError(String code) {
+        String c = code == null ? "" : code.trim();
+        String r = evT("srv_" + c);
+        return r.startsWith("srv_") ? evT("srv_server_error") : r;
+    }
+
+    @SimpleFunction(description = "Lit la réponse JSON du serveur : si elle contient une erreur, retourne son message traduit, sinon retourne un texte vide. À brancher dans OnServerResponse et OnImageUploadResponse.")
+    public String GetServerErrorMessage(String responseContent) {
+        try {
+            String e = new org.json.JSONObject(responseContent).optString("error", "");
+            return e.isEmpty() ? "" : GetServerError(e);
+        } catch (Exception ex) {
+            return "";
+        }
+    }
+
+    // -------------------- Code de partage (organisateur -> aidant) -----------
+    @SimpleFunction(description = "Extrait le jeton de partage d'un code scanné (texte du QR SEVENSHARE.xxxx). Retourne un texte vide si ce n'est pas un code de partage.")
+    public String ParseShareCode(String scannedText) {
+        String s = scannedText == null ? "" : scannedText.trim();
+        if (!s.startsWith("SEVENSHARE.")) return "";
+        String t = s.substring(11).toUpperCase(java.util.Locale.ROOT);
+        return t.matches("[A-Z0-9]{8,16}") ? t : "";
+    }
+
+    @SimpleFunction(description = "Affiche dans l'arrangement donné le QR code de partage (jeton reçu du serveur, valable 10 minutes et à usage unique) que le vendeur aidant scanne avec le BarcodeScanner de Kodular, puis ParseShareCode. Les captures d'écran sont bloquées ; StopTicketQr le retire.")
+    public void BuildShareQr(final AndroidViewComponent container, final String shareToken) {
+        if (container == null || container.getView() == null) {
+            OnError("BuildShareQr: conteneur invalide.");
+            return;
+        }
+        final String token = shareToken == null ? "" : shareToken.trim().toUpperCase(java.util.Locale.ROOT);
+        if (!token.matches("[A-Z0-9]{8,16}")) {
+            OnError("BuildShareQr: jeton invalide.");
+            return;
+        }
+        runOnUi(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    ViewGroup target = realLayout(container);
+                    if (target == null) {
+                        OnError("BuildShareQr: conteneur invalide.");
+                        return;
+                    }
+                    evQrStopLoop();
+                    evQrTarget = target;
+                    target.removeAllViews();
+                    if (target instanceof LinearLayout) ((LinearLayout) target).setGravity(Gravity.CENTER);
+                    boolean[][] m = EvQr.encode("SEVENSHARE." + token);
+                    int q = 4;
+                    int total = m.length + 2 * q;
+                    int ms = Math.max(2, (wp(70f) - dp(24)) / total);
+                    int px = ms * total;
+                    int[] pixels = new int[px * px];
+                    java.util.Arrays.fill(pixels, Color.WHITE);
+                    for (int y = 0; y < m.length; y++) {
+                        for (int x = 0; x < m.length; x++) {
+                            if (!m[y][x]) continue;
+                            for (int dy = 0; dy < ms; dy++) {
+                                int row = ((y + q) * ms + dy) * px + (x + q) * ms;
+                                for (int dx = 0; dx < ms; dx++) pixels[row + dx] = Color.BLACK;
+                            }
+                        }
+                    }
+                    ImageView iv = new ImageView(context);
+                    iv.setBackground(evBg(Color.WHITE, 0, Color.WHITE, dpToPx(16)));
+                    iv.setPadding(dp(12), dp(12), dp(12), dp(12));
+                    iv.setScaleType(ImageView.ScaleType.FIT_XY);
+                    iv.setImageBitmap(android.graphics.Bitmap.createBitmap(
+                            pixels, px, px, android.graphics.Bitmap.Config.ARGB_8888));
+                    evQrImage = iv;
+                    int side = wp(70f);
+                    if (target instanceof LinearLayout) {
+                        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(side, side);
+                        lp.gravity = Gravity.CENTER;
+                        target.addView(iv, lp);
+                    } else {
+                        target.addView(iv, new ViewGroup.LayoutParams(side, side));
+                    }
+                    evApplySecure(true);
+                } catch (Exception e) {
+                    OnError("BuildShareQr: " + e.getMessage());
+                }
+            }
+        });
+    }
+
+    // ---------------------- Construire un JSON sans erreur ----------------------
+    @SimpleFunction(description = "Ajoute ou remplace une clé dans un texte JSON et retourne le nouveau JSON (les guillemets et caractères spéciaux sont protégés). Pars de {} puis enchaîne : JsonSet(JsonSet(\"{}\", \"title\", nom), \"date\", date). Sert à fabriquer bodyJson et headersJson pour CallServerRequest.")
+    public String JsonSet(String json, String key, String value) {
+        try {
+            org.json.JSONObject o = new org.json.JSONObject(json == null || json.trim().isEmpty() ? "{}" : json);
+            o.put(key, value == null ? "" : value);
+            return o.toString();
+        } catch (Exception e) {
+            OnError("JsonSet: " + e.getMessage());
+            return json == null ? "{}" : json;
+        }
+    }
+
+    // ---------------------- Lire une liste JSON du serveur ----------------------
+    @SimpleFunction(description = "Retourne le nombre d'éléments de la liste JSON nommée key dans json (ex. events dans la réponse de /events). 0 si elle n'existe pas.")
+    public int JsonArrayLength(String json, String key) {
+        try {
+            return new org.json.JSONObject(json).getJSONArray(key).length();
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    @SimpleFunction(description = "Retourne l'élément numéro index (à partir de 1) de la liste JSON nommée key, sous forme de texte JSON que tu lis ensuite avec GetJsonValue. Texte vide si l'élément n'existe pas.")
+    public String JsonArrayItem(String json, String key, int index) {
+        try {
+            org.json.JSONArray a = new org.json.JSONObject(json).getJSONArray(key);
+            return index >= 1 && index <= a.length() ? a.get(index - 1).toString() : "";
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    @SimpleFunction(description = "Transforme une date du serveur (2026-11-02) en 02/11/2026. Un autre format est retourné tel quel.")
+    public String FormatDateDisplay(String isoDate) {
+        String d = isoDate == null ? "" : isoDate.trim();
+        return d.matches("\\d{4}-\\d{2}-\\d{2}") ? d.substring(8, 10) + "/" + d.substring(5, 7) + "/" + d.substring(0, 4) : d;
+    }
+
+    // ------------- Attente de la réponse du serveur et billets du serveur -------------
+    private boolean evBusy = false;
+    private TextView evCreateBtn;
+
+    private void evSetBusy(boolean busy) {
+        evBusy = busy;
+        if (evCreateBtn != null) {
+            evCreateBtn.setAlpha(busy ? 0.5f : 1f);
+            evCreateBtn.setText(busy ? "…" : evT("create"));
+        }
+    }
+
+    @SimpleFunction(description = "Met le bouton « Créer l'événement » en attente (grisé, sans double clic) pendant que le serveur répond : il se met en attente tout seul quand OnEventCreate se déclenche. Appelle SetEventFormBusy(faux) dans OnServerResponse quand la réponse est arrivée.")
+    public void SetEventFormBusy(final boolean busy) {
+        runOnUi(new Runnable() {
+            @Override
+            public void run() {
+                evSetBusy(busy);
+            }
+        });
+    }
+
+    @SimpleFunction(description = "Affiche sous forme de billets blancs les événements d'une réponse du serveur : la liste de GET /events ({\"events\":[...]}) ou l'événement créé par POST /events ({\"event\":{...}}). serverUrl = adresse du serveur sans / à la fin (pour charger les images). clearFirst = vrai pour vider les billets déjà affichés.")
+    public void AddEventCardsFromJson(AndroidViewComponent container, String responseContent, String serverUrl, boolean clearFirst) {
+        try {
+            org.json.JSONObject root = new org.json.JSONObject(responseContent);
+            org.json.JSONArray arr = root.optJSONArray("events");
+            if (arr == null) {
+                arr = new org.json.JSONArray();
+                org.json.JSONObject one = root.optJSONObject("event");
+                if (one != null) arr.put(one);
+            }
+            if (clearFirst) ClearTickets(container);
+            String base = serverUrl == null ? "" : serverUrl.trim().replaceAll("/+$", "");
+            for (int i = 0; i < arr.length(); i++) {
+                org.json.JSONObject e = arr.getJSONObject(i);
+                String img = e.optString("image_url", "");
+                String date = e.optString("date", "");
+                if (date.matches("\\d{4}-\\d{2}-\\d{2}"))
+                    date = date.substring(8, 10) + "/" + date.substring(5, 7) + "/" + date.substring(0, 4);
+                AddTicketCard(container, e.optString("id", ""), img.isEmpty() ? "" : base + img,
+                        e.optString("title", ""), date, e.optString("time", ""),
+                        e.optInt("sold", 0), e.optInt("total", 0));
+            }
+        } catch (Exception ex) {
+            OnError("AddEventCardsFromJson: " + ex.getMessage());
+        }
+    }
+}
